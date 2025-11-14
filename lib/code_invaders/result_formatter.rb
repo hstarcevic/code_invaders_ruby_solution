@@ -1,6 +1,4 @@
 module CodeInvaders
-  # Formats detection results for display
-  # Single Responsibility: Formatting and presenting detection results
   class ResultFormatter
     def self.format(detections, radar)
       return "No invaders detected." if detections.empty?
@@ -45,10 +43,8 @@ module CodeInvaders
       output << "RADAR VISUALIZATION (invaders highlighted with uppercase)"
       output << "-" * 80
 
-      # Create a copy of radar rows for highlighting
       highlighted_rows = radar.rows.map(&:dup)
 
-      # Highlight detected regions
       detections.each do |detection|
         pattern = detection[:pattern]
         start_row = detection[:row]
@@ -63,7 +59,7 @@ module CodeInvaders
             next if col_idx >= highlighted_rows[row_idx].length
 
             char = highlighted_rows[row_idx][col_idx]
-            # Highlight non-noise characters by making them uppercase
+
             highlighted_rows[row_idx][col_idx] = char.upcase if char != '-'
           end
         end

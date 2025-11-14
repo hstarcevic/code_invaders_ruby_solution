@@ -1,14 +1,9 @@
 module CodeInvaders
-  # Detects invader patterns in radar samples
-  # Single Responsibility: Coordinating the detection process
-  # Dependency Inversion: Depends on PatternMatcher abstraction, not concrete implementations
   class InvaderDetector
     def initialize(pattern_matcher)
       @pattern_matcher = pattern_matcher
     end
 
-    # Scan radar for all occurrences of the given patterns
-    # Returns an array of detection results
     def detect(radar, patterns)
       detections = []
 
@@ -24,16 +19,14 @@ module CodeInvaders
     def scan_for_pattern(radar, pattern, pattern_idx)
       detections = []
 
-      # Scan every possible position in the radar
       (0..radar.height - 1).each do |row|
         (0..radar.width - pattern.width).each do |col|
-          # Extract region from radar that matches pattern dimensions
+
           region = radar.extract_region(row, col, pattern.height, pattern.width)
 
-          # Calculate match score
+
           score = @pattern_matcher.match(pattern, region)
 
-          # Record detection if score meets threshold
           if score >= @pattern_matcher.match_threshold
             detections << {
               pattern_index: pattern_idx,
@@ -46,12 +39,9 @@ module CodeInvaders
         end
       end
 
-      # Remove overlapping detections, keeping the highest scoring ones
       remove_overlaps(detections)
     end
 
-    # Remove overlapping detections for the same pattern
-    # Keep the detection with the highest score
     def remove_overlaps(detections)
       return detections if detections.empty?
 

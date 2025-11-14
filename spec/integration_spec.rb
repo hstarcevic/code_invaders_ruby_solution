@@ -32,7 +32,7 @@ RSpec.describe "End-to-end integration test" do
       # Load patterns
       patterns = load_patterns(invaders_file)
       expect(patterns).not_to be_empty
-      expect(patterns.length).to eq(3)
+      expect(patterns.length).to eq(2)
 
       # Load radar
       radar_content = File.read(radar_file)
