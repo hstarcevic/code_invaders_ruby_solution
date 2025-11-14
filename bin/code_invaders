@@ -1,0 +1,91 @@
+#!/usr/bin/env ruby
+
+require_relative "../lib/code_invaders"
+
+def print_usage
+  puts <<~USAGE
+    Usage: code_invaders <radar_file>
+
+    Detect space invaders in ASCII radar samples.
+
+    Arguments:
+      radar_file    Path to the radar sample file
+
+    Example:
+      code_invaders spec/fixtures/sample_radar.txt
+
+    Known invaders will be automatically loaded from spec/fixtures/invaders.txt
+  USAGE
+end
+
+def load_invaders
+  invaders_file = File.join(__dir__, "..", "spec", "fixtures", "invaders.txt")
+
+  unless File.exist?(invaders_file)
+    puts "Error: Invaders file not found at #{invaders_file}"
+    exit 1
+  end
+
+  invader_patterns = []
+  current_pattern = []
+
+  File.readlines(invaders_file, chomp: true).each do |line|
+    if line.strip.empty?
+      if current_pattern.any?
+        invader_patterns << CodeInvaders::Pattern.new(current_pattern.join("\n"))
+        current_pattern = []
+      end
+    else
+      current_pattern << line
+    end
+  end
+
+  # Don't forget the last pattern
+  if current_pattern.any?
+    invader_patterns << CodeInvaders::Pattern.new(current_pattern.join("\n"))
+  end
+
+  invader_patterns
+end
+
+# Main execution
+if ARGV.length != 1
+  print_usage
+  exit 1
+end
+
+radar_file = ARGV[0]
+
+unless File.exist?(radar_file)
+  puts "Error: Radar file not found: #{radar_file}"
+  exit 1
+end
+
+begin
+  # Load radar sample
+  radar_content = File.read(radar_file)
+  radar = CodeInvaders::Radar.new(radar_content)
+
+  # Load invader patterns
+  patterns = load_invaders
+
+  puts "Scanning radar sample (#{radar.height}x#{radar.width})..."
+  puts "Looking for #{patterns.length} known invader patterns..."
+  puts ""
+
+  # Create detector with noise-tolerant matcher
+  matcher = CodeInvaders::NoiseTolerantMatcher.new(threshold: 0.75)
+  detector = CodeInvaders::InvaderDetector.new(matcher)
+
+  # Detect invaders
+  detections = detector.detect(radar, patterns)
+
+  # Format and display results
+  result = CodeInvaders::ResultFormatter.format(detections, radar)
+  puts result
+
+rescue => e
+  puts "Error: #{e.message}"
+  puts e.backtrace if ENV["DEBUG"]
+  exit 1
+end
